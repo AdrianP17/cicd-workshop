@@ -1,0 +1,29 @@
+name: Empaquetar API
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Preparar API y guardar el commit
+        run: |
+          dotnet publish api/Workshop.Api -c Release -o publish/api
+          echo "$GITHUB_SHA" > publish/api/commit.txt
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-${{ github.sha }}
+          path: publish/api/
+          if-no-files-found: error
