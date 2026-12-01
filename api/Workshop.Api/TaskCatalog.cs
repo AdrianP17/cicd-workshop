@@ -11,5 +11,5 @@ public static class TaskCatalog
         new(3, "Crear el proyecto de prueba", true)
     ];
 
-    public static WorkshopTask[] ListOpen() => Tasks.Where(task => !task.Completed).ToArray();
+    public static WorkshopTask[] ListOpen() => Tasks.Where(task => task.Completed).ToArray();
 }
