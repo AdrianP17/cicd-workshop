@@ -27,3 +27,29 @@ jobs:
           name: api-${{ github.sha }}
           path: publish/api/
           if-no-files-found: error
+  smoke-api:
+    needs: package-api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: api-${{ github.sha }}
+          path: release/api
+
+      - name: Arrancar la API y comprobar su respuesta
+        shell: bash
+        run: |
+          dotnet release/api/Workshop.Api.dll --urls http://127.0.0.1:5081 > api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true; cat api.log' EXIT
+
+          curl --fail --silent --show-error \
+            --retry 10 --retry-connrefused --retry-delay 1 --max-time 2 \
+            http://127.0.0.1:5081/api/tasks > tasks.json
+
+          cat tasks.json
+          jq -e 'map(.id) == [1, 2]' tasks.json
